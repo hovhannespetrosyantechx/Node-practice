@@ -17,7 +17,7 @@ process.stdin.on('data', (input) => {
   }
 
   if (!['+', '-', '*', '/'].includes(operation)) {
-    console.log('Please provide a valid operator.');
+    console.log('Please provide a valid operator (+, -, *, /).');
 
     process.exit(1);
   }
