@@ -1,7 +1,13 @@
 process.stdin.on('data', (input) => {
 
-  const [a, operation, b] = input.toString().trim().split(/\s+/);
-  
+  const userInput = input.toString().trim();
+
+  if (userInput.length !== 3) {
+    console.log('Please provide input in the format: number operator number, no spaces (e.g., 5+3).');
+    process.exit(1);
+  }
+
+  const [a, operation, b] = userInput;
   const num1 = parseFloat(a);
   const num2 = parseFloat(b);
 
@@ -12,6 +18,7 @@ process.stdin.on('data', (input) => {
 
   if (!['+', '-', '*', '/'].includes(operation)) {
     console.log('Please provide a valid operator.');
+
     process.exit(1);
   }
 
