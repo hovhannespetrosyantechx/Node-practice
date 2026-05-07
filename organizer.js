@@ -1,9 +1,25 @@
-const fs = require('fs').promises;
-const path = require('path');
+import fs from "fs/promises";
+import path from "path";
 
-async function organizeFiles() {
-  const files = await fs.readdir('./finles_to_organize');
-  console.log(files);
+
+
+async function organizeFolder(folderPath) {
+  const files = await fs.readdir(folderPath);
+
+  for (const file of files) {
+    const ext = path.extname(file).substring(1);
+    // console.log(ext);
+
+    const destFolder = path.join(folderPath, ext);
+    await fs.mkdir(destFolder, { recursive: true });
+
+    const srcPath = path.join(folderPath, file);
+    const destPath = path.join(destFolder, file);
+    await fs.rename(srcPath, destPath);
+
+    console.log(`Moved ${file} → ${ext}/`);
+
+  }
 }
 
-organizeFiles()
+organizeFolder('./files_to_orgnaize');
