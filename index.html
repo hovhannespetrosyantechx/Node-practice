@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List Practice</title>
+</head>
+<body>
+
+    <h1>My Tasks</h1>
+
+    <ul>
+        <!-- TODO_LIST_HERE -->
+    </ul>
+
+    <hr>
+    <h3>Add a New Task</h3>
+    
+    <form action="/todos" method="POST">
+        <input type="text" name="task" placeholder="What needs to be done?" required>
+        <button type="submit">Add Task</button>
+    </form>
+
+    <p><small><a href="/todos">View raw JSON data</a></small></p>
+
+</body>
+</html>
