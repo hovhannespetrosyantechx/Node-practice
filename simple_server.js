@@ -1,31 +1,59 @@
 import http from 'http';
+import fs from 'fs';
+import { URLSearchParams } from 'url';
 
-const todos = [{ id: 1, task: 'learn js' }, { id: 2, task: 'learn react' }, { id: 3, task: 'learn node' }];
+let todos = [
+    { id: 1, task: 'Learn how HTTP works' },
+    { id: 2, task: 'Master Node.js modules' }
+];
 
 const server = http.createServer((req, res) => {
-  console.log('server up and running');
-  if (req.url === '/') {
-    res.writeHead(200, { 'Content-Type': 'text/plain' });
-    res.end('Homepage')
-  }
-  else if (req.url === '/todos' && req.method === 'GET') {
-    res.writeHead(200, { 'Content-Type': 'application/json'});
-    res.end(JSON.stringify(todos))
-  }
-  else if (req.url === '/todos' && req.method === 'POST'){
-    res.writeHead(200, { 'Content-Type': 'application/json'});
-    let body = '';
-    req.on('data', chunk => { body += chunk })
-    req.on('end', () => {
-      const parsed = JSON.parse(body)
-      res.end('POST received')
-    })
-    
-  }
-  else {
-    res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('error 404')
-  }
-})
+    const { method, url } = req;
 
-server.listen(3001);
+    if (url === '/' && method === 'GET') {
+        fs.readFile('./index.html', 'utf8', (err, htmlContent) => {
+            if (err) {
+                res.writeHead(500);
+                return res.end('Error loading index.html');
+            }
+
+            const listHtml = todos.map(item => `<li>${item.task}</li>`).join('');
+
+            const finalHtml = htmlContent.replace('<!-- TODO_LIST_HERE -->', listHtml);
+
+            res.writeHead(200, { 'Content-Type': 'text/html' });
+            res.end(finalHtml);
+        });
+    }
+
+    else if (url === '/todos' && method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(todos));
+    }
+
+    else if (url === '/todos' && method === 'POST') {
+        let body = '';
+        req.on('data', chunk => { body += chunk.toString(); });
+
+        req.on('end', () => {
+            const params = new URLSearchParams(body);
+            const newTask = params.get('task');
+
+            if (newTask) {
+                todos.push({ id: Date.now(), task: newTask });
+            }
+
+            res.writeHead(302, { 'Location': '/' });
+            res.end();
+        });
+    }
+
+    else {
+        res.writeHead(404);
+        res.end('Page Not Found');
+    }
+});
+
+server.listen(3000, () => {
+    console.log('Server running at http://localhost:3000');
+});
