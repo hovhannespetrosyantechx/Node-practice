@@ -1,11 +1,16 @@
 import fs from 'fs'
+import readline from 'readline'
 
 const stream = fs.createReadStream('accesslog.txt')
 
-stream.on('data', (chunk) => {
-  console.log('got a chunk of size:', chunk.length)
+const rl = readline.createInterface({input: stream})
+
+rl.on('line', (line) => {
+  if(line.includes('500')){
+    console.log(`ERROR FOUND: ${line}`)
+  }
 })
 
-stream.on('end', () => {
+rl.on('close', () => {
   console.log('done reading')
 })
