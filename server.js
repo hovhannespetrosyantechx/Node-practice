@@ -3,7 +3,6 @@ import { readLog } from './reader.js'
 
 async function start() {
   const stats = await readLog()
-
   const html = `
   <table>
     <tr><td>Total Requests</td><td>${stats.totalRequests}</td></tr>

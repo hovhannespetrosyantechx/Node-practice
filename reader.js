@@ -2,7 +2,6 @@ import fs from 'fs';
 import readline from 'readline';
 import { EventEmitter } from 'events';
 
-
 export function readLog() {
   return new Promise((resolve, reject) => {
     let totalRequests = 0
@@ -23,11 +22,11 @@ export function readLog() {
       totalRequests += 1;
       const resTime = parseInt(parts[3])
       totalResponseTime += resTime;
+
       if (!statusCounts[parts[2]]) {
         statusCounts[parts[2]] = 0
       }
       statusCounts[parts[2]] += 1
-
       if (line.includes('500')) {
         emitter.emit('error500', line)
       }
