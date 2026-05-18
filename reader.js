@@ -34,6 +34,8 @@ export function readLog() {
     })
 
     rl.on('close', () => {
+      const memory = process.memoryUsage()
+      console.log('Memory used:', Math.round(memory.heapUsed / 1024 / 1024), 'MB')
       resolve({ totalRequests, totalResponseTime, statusCounts })
       console.log('Total requests:', totalRequests)
       console.log('Average response time:', totalResponseTime / totalRequests, 'ms')
