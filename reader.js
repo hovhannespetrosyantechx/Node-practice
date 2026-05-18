@@ -1,38 +1,43 @@
-import fs from 'fs'
-import readline from 'readline'
-import { EventEmitter } from 'events'
+import fs from 'fs';
+import readline from 'readline';
+import { EventEmitter } from 'events';
 
-let totalRequests = 0
-let totalResponseTime = 0
-const statusCounts = {};
 
-const emitter = new EventEmitter()
+export function readLog() {
+  return new Promise((resolve, reject) => {
+    let totalRequests = 0
+    let totalResponseTime = 0
+    const statusCounts = {};
 
-const stream = fs.createReadStream('accesslog.txt')
-const rl = readline.createInterface({ input: stream })
+    const emitter = new EventEmitter()
 
-emitter.on('error500', (line) => {
-  console.log(`[${new Date().toISOString()}] ERROR FOUND: ${line}`)
-})
+    const stream = fs.createReadStream('accesslog.txt')
+    const rl = readline.createInterface({ input: stream })
 
-rl.on('line', (line) => {
-  const parts = line.split(' ');
-  totalRequests += 1;
-  const resTime = parseInt(parts[3])
-  totalResponseTime += resTime;
-  if (!statusCounts[parts[2]]) {
-    statusCounts[parts[2]] = 0
-  }
-  statusCounts[parts[2]] += 1
+    emitter.on('error500', (line) => {
+      console.log(`[${new Date().toISOString()}] ERROR FOUND: ${line}`)
+    })
 
-  if (line.includes('500')) {
-    emitter.emit('error500', line)
-  }
-})
+    rl.on('line', (line) => {
+      const parts = line.split(' ');
+      totalRequests += 1;
+      const resTime = parseInt(parts[3])
+      totalResponseTime += resTime;
+      if (!statusCounts[parts[2]]) {
+        statusCounts[parts[2]] = 0
+      }
+      statusCounts[parts[2]] += 1
 
-rl.on('close', () => {
-  console.log('Total requests:', totalRequests)
-  console.log('Average response time:', totalResponseTime / totalRequests, 'ms')
-  console.log('Status counts:', statusCounts)
-})
+      if (line.includes('500')) {
+        emitter.emit('error500', line)
+      }
+    })
 
+    rl.on('close', () => {
+      resolve({ totalRequests, totalResponseTime, statusCounts })
+      console.log('Total requests:', totalRequests)
+      console.log('Average response time:', totalResponseTime / totalRequests, 'ms')
+      console.log('Status counts:', statusCounts)
+    })
+  })
+}
